@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="nl">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Product</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+  <!-- menubalk -->
+  <nav class="navbar navbar-light bg-light">
+    <a class="navbar-brand" href="/">Shop</a>
+    <a class="btn btn-outline-success" href="/winkelwagen.html">Winkelwagen <span id="aantal_in_menu"></span></a>
+  </nav>
+
+  <main class="container">
+    <p><a href="/">← Terug naar alle artikelen</a></p>
+
+    <!-- JavaScript vult deze elementen in -->
+    <div class="product-detail">
+      <img id="plaatje">
+      <div>
+        <h3 id="naam"></h3>
+        <p id="beschrijving"></p>
+        <p>Prijs: <span id="prijs"></span></p>
+        <p>Code: <span id="code"></span></p>
+        <input id="aantal" class="form-control aantal" type="number" value="1" min="1">
+        <button id="knop" class="btn btn-outline-dark">🛒 In winkelwagen</button>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <hr>
+    <p>Deze website is een opdracht voor het vak informatica op het Emmauscollege Rotterdam.</p>
+  </footer>
+
+  <script src="/js/winkelwagen.js"></script>
+  <script>
+    // haalt één product op bij de API en zet het op de pagina
+    async function laadProduct() {
+      // lees het id uit het adres, bijvoorbeeld product.html?id=3
+      const id = new URLSearchParams(location.search).get('id')
+
+      const antwoord = await fetch(`/api/products/${id}`)
+      if (!antwoord.ok) {
+        document.querySelector('main').textContent = 'Dit product bestaat niet.'
+        return
+      }
+      const product = await antwoord.json()
+
+      document.querySelector('#plaatje').src = `/images/${product.id}.jpg`
+      document.querySelector('#naam').textContent = product.name
+      document.querySelector('#beschrijving').textContent = product.description
+      document.querySelector('#prijs').textContent = `€ ${product.price.toFixed(2)}`
+      document.querySelector('#code').textContent = product.code
+      document.querySelector('#knop').onclick = () => {
+        const aantal = parseInt(document.querySelector('#aantal').value)
+        voegToe(product, Math.max(1, aantal || 1)) // minstens 1
+      }
+    }
+
+    laadProduct()
+  </script>
+</body>
+
+</html>

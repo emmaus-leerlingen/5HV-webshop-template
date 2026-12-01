@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="nl">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Webshop</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+  <!-- menubalk -->
+  <nav class="navbar navbar-light bg-light">
+    <a class="navbar-brand" href="/">Shop</a>
+    <a class="btn btn-outline-success" href="/winkelwagen.html">Winkelwagen <span id="aantal_in_menu"></span></a>
+  </nav>
+
+  <main class="container">
+    <h4>Artikelen</h4>
+    <p>Klik op een artikel voor meer informatie. Klik op 🛒 om het in je winkelwagen te stoppen.</p>
+    <input id="zoekveld" class="form-control" placeholder="Zoek op naam" oninput="laadProducten()">
+
+    <!-- hier zet JavaScript de producten neer -->
+    <div id="producten" class="producten"></div>
+  </main>
+
+  <!-- Een template wordt niet getoond.
+       JavaScript maakt voor elk product een kopie, vult die in en zet hem in #producten. -->
+  <template id="productkaart">
+    <div class="card">
+      <img class="card-img-top product_plaatje">
+      <div class="card-body">
+        <h5 class="card-title product_naam"></h5>
+        <p class="card-text product_beschrijving"></p>
+        <p class="product_prijs"></p>
+        <button class="btn btn-outline-dark product_knop">🛒</button>
+      </div>
+    </div>
+  </template>
+
+  <footer>
+    <hr>
+    <p>Deze website is een opdracht voor het vak informatica op het Emmauscollege Rotterdam.</p>
+  </footer>
+
+  <script src="/js/winkelwagen.js"></script>
+  <script>
+    // haalt de producten op bij de API en zet ze op de pagina
+    async function laadProducten() {
+      const zoekwoord = encodeURIComponent(document.querySelector('#zoekveld').value)
+      const antwoord = await fetch(`/api/products?zoek=${zoekwoord}`) // vraag de producten aan de API
+      const producten = await antwoord.json()                           // lees het antwoord (JSON)
+
+      const lijst = document.querySelector('#producten')
+      lijst.innerHTML = '' // maak de lijst eerst leeg
+      for (const product of producten) {
+        lijst.appendChild(maakProductkaart(product))
+      }
+    }
+
+    // maakt een kaart voor één product met behulp van de template
+    function maakProductkaart(product) {
+      const kaart = document.querySelector('#productkaart').content.cloneNode(true)
+      kaart.querySelector('.product_plaatje').src = `/images/${product.id}.jpg`
+      kaart.querySelector('.product_naam').textContent = product.name
+      kaart.querySelector('.product_beschrijving').textContent = product.description
+      kaart.querySelector('.product_prijs').textContent = `€ ${product.price.toFixed(2)}`
+
+      // klik op de kaart: ga naar de productpagina
+      kaart.querySelector('.card').onclick = () => location.href = `/product.html?id=${product.id}`
+      // klik op de knop: stop het product in de winkelwagen (en ga niet naar de productpagina)
+      kaart.querySelector('.product_knop').onclick = (event) => {
+        event.stopPropagation()
+        voegToe(product, 1)
+      }
+      return kaart
+    }
+
+    laadProducten()
+  </script>
+</body>
+
+</html>

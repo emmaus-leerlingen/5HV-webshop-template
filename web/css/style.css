@@ -1,0 +1,63 @@
+/* opmaak van de webshop */
+
+body {
+  background-color: white;
+}
+
+main {
+  margin-top: 20px;
+}
+
+footer {
+  margin: 20px;
+  font-size: 12px;
+}
+
+/* index.html: productkaarten naast elkaar */
+.producten {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin-top: 20px;
+}
+
+.producten .card {
+  width: 220px;
+  cursor: pointer;
+}
+
+/* product.html */
+.product-detail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.product-detail img {
+  width: 300px;
+}
+
+.aantal {
+  width: 80px;
+  display: inline-block;
+}
+
+/* winkelwagen.html */
+.regel {
+  margin-bottom: 10px;
+}
+
+.regel_plaatje {
+  width: 50px;
+}
+
+#bestelformulier input {
+  margin-bottom: 10px;
+}
+
+/* melding rechtsboven als je iets in je winkelwagen stopt */
+.melding {
+  position: fixed;
+  top: 10px;
+  right: 10px;
+}
